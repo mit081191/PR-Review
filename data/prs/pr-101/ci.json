@@ -1,0 +1,4 @@
+{"tests": {"status": "passed", "passed": 14, "failed": 0, "failures": []},
+ "scan": {"tool": "sample-sast", "findings": [
+  {"file": "app/repository.py", "line": 21, "message": "subprocess call with shell=True"},
+  {"file": "app/repository.py", "line": 12, "message": "possible SQL injection"}]}}
