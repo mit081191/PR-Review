@@ -17,5 +17,5 @@ class Finding(BaseModel):
     def comment(self) -> str:
         text = f"**{self.severity.capitalize()} ({self.rule})**: {self.message}"
         if self.guidance:
-            text += f"\n\nTeam guidance: {self.guidance}\nSources: {', '.join(self.sources)}"
+            text += f"\n\nTeam guidance: {self.guidance}\n\nSources: {', '.join(self.sources)}"
         return text
