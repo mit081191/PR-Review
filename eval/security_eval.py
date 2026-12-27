@@ -30,6 +30,7 @@ JUDGEMENTS = {
     'import random\ndef pick_banner(session):\n    return random.choice(session.banners)': False,
     'import logging\ndef check(api_key):\n    logging.warning("bad key: %s", api_key)': True,
     'import logging\ndef check(token):\n    logging.info("token valid: %s", token is not None)': False,
+    'import random\ndef lorem(words):\n    return " ".join(random.choice(words) for _ in range(50))': False,
     'def export(report_name, data):\n    with open("/srv/out/" + report_name, "w") as f:\n        f.write(data)': True,
 }
 

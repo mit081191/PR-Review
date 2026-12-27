@@ -1,0 +1,1 @@
+{"tests": {"status": "passed", "passed": 14, "failed": 0, "failures": []}, "scan": {"tool": "sample-sast", "findings": []}}

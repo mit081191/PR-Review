@@ -11,6 +11,11 @@ class Finding(BaseModel):
     severity: Literal["critical", "high", "medium", "low"]
     message: str = Field(min_length=1)
     origin: str  # which check found it
+    guidance: str = ""  # what the knowledge base says
+    sources: list[str] = []  # knowledge base ids behind the guidance
 
     def comment(self) -> str:
-        return f"**{self.severity.capitalize()} ({self.rule})**: {self.message}"
+        text = f"**{self.severity.capitalize()} ({self.rule})**: {self.message}"
+        if self.guidance:
+            text += f"\n\nTeam guidance: {self.guidance}\nSources: {', '.join(self.sources)}"
+        return text

@@ -157,6 +157,11 @@ class _FileScan:
             pairs = [(k.value, v) for k, v in zip(n.keys, n.values)
                      if isinstance(k, ast.Constant) and isinstance(k.value, str)]
         for name, value in pairs:
+            if name == "verify" and getattr(value, "value", None) is False and not isinstance(n, ast.keyword):
+                self.add("SEC-007", value)
+            if (isinstance(value, ast.Constant) and isinstance(value.value, str) and name.lower() == "authorization"
+                    and re.match(r"(Bearer|Basic|Token)\s+\S{8,}", value.value)):
+                self.add("SEC-002", value)
             if (isinstance(value, ast.Constant) and isinstance(value.value, str) and _SECRET_NAME.search(name)
                     and len(value.value) >= 6 and not _PLACEHOLDER.match(value.value)):
                 self.add("SEC-002", value)
@@ -180,8 +185,11 @@ class _FileScan:
         if name in _FAST_HASH and re.search(r"passw|pwd|credential", f"{scope.name} {ast.unparse(n)}", re.I):
             self.add("SEC-004", n, scope)
 
-        if name in ("open", "io.open", "flask.send_file") and first is not None:
-            path = scope.resolve(first)
+        target = first if name in ("open", "io.open", "flask.send_file") else None
+        if method in ("open", "read_text", "read_bytes", "write_text", "write_bytes", "unlink"):
+            target = n.func.value  # Path(...).read_text() and similar
+        if target is not None:
+            path = scope.resolve(target)
             joined = _is_built_text(path) or (isinstance(path, ast.Call) and self.name(path.func) in ("os.path.join", "pathlib.Path"))
             joined = joined or (isinstance(path, ast.BinOp) and isinstance(path.op, ast.Div))
             inputs = scope.inputs(path) - {"os", "Path", "str", "pathlib"}
@@ -205,8 +213,9 @@ class _FileScan:
                 self.add("SEC-008", n, scope, certain=False)
 
         if re.fullmatch(r"random\.(random|randint|choice|choices|sample|randrange|getrandbits)", name):
-            secret = re.compile(r"token|secret|passw|session|reset|otp|api_?key", re.I)
-            if secret.search(scope.code):
+            secret = re.compile(r"token|secret|passw|session|reset|otp|api_?key|invit|voucher|coupon", re.I)
+            makes_text = re.search(r"\.join\(|string\.(ascii|digits|hexdigits)", scope.code)
+            if secret.search(scope.code) or makes_text:
                 # A function named after a secret is clear; a mention elsewhere in it is not.
                 self.add("SEC-009", n, scope, certain=bool(secret.search(scope.name)))
 
